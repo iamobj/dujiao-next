@@ -71,7 +71,16 @@
     <div class="flex-shrink-0 flex items-center gap-1 sm:gap-3 pr-1.5 sm:pr-4">
       <!-- Price -->
       <div class="text-right">
-        <div v-if="hasPromotionPrice(product)" class="flex flex-col items-end">
+        <div v-if="exclusivePrice !== null" class="flex flex-col items-end">
+          <span class="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-300 whitespace-nowrap">
+            {{ formatPrice(exclusivePrice, siteCurrency) }}
+          </span>
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] text-muted-foreground line-through">{{ formatPrice(product.price_amount, siteCurrency) }}</span>
+            <Badge variant="warning" size="xs" class="px-1 py-0 text-[9px] leading-tight">{{ t('products.memberPriceTag') }}</Badge>
+          </div>
+        </div>
+        <div v-else-if="hasPromotionPrice(product)" class="flex flex-col items-end">
           <span class="text-xs sm:text-sm font-bold text-destructive whitespace-nowrap">
             {{ formatPrice(getPromotionPriceAmount(product), siteCurrency) }}
           </span>
@@ -151,9 +160,11 @@ const {
   getPromotionPriceAmount,
   hasPromotionRules,
   hasWholesalePrices,
+  getCardExclusivePrice,
 } = useProductLabels()
 
 const hasOrderFlowDelivery = computed(() => hasOrderFlowDeliveryTag(props.product?.tags))
 const visibleTags = computed(() => getVisibleProductTags(props.product?.tags))
 const displayedAutoFulfillment = computed(() => isDisplayedAutoFulfillment(props.product?.fulfillment_type, hasOrderFlowDelivery.value))
+const exclusivePrice = computed(() => getCardExclusivePrice(props.product))
 </script>
