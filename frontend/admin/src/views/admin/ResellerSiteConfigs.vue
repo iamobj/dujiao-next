@@ -53,6 +53,7 @@ type ResellerSiteConfigForm = {
   support: {
     telegram: string
     whatsapp: string
+    wechat: string
     email: string
     support_url: string
   }
@@ -80,6 +81,14 @@ const operatingId = ref<number | null>(null)
 const rows = ref<AdminResellerSiteConfig[]>([])
 const selectedRow = ref<AdminResellerSiteConfig | null>(null)
 const showEditor = ref(false)
+const wechatPickerRef = ref<InstanceType<typeof MediaPicker> | null>(null)
+const openWechatPicker = () => {
+  wechatPickerRef.value?.openPicker()
+}
+const isWeChatImage = (raw: string) => {
+  const value = raw.trim()
+  return value.startsWith('https://') || value.startsWith('/uploads/')
+}
 const pagination = ref({
   page: 1,
   page_size: 20,
@@ -128,6 +137,7 @@ const createBlankForm = (): ResellerSiteConfigForm => ({
   support: {
     telegram: '',
     whatsapp: '',
+    wechat: '',
     email: '',
     support_url: '',
   },
@@ -185,6 +195,7 @@ const normalizeConfigForForm = (row: AdminResellerSiteConfig): ResellerSiteConfi
     support: {
       telegram: String(support.telegram || ''),
       whatsapp: String(support.whatsapp || ''),
+      wechat: String(support.wechat || ''),
       email: String(support.email || ''),
       support_url: String(support.support_url || ''),
     },
@@ -212,6 +223,7 @@ const buildPayload = (): AdminResellerSiteConfigPayload => ({
   support: {
     telegram: form.support.telegram.trim(),
     whatsapp: form.support.whatsapp.trim(),
+    wechat: form.support.wechat.trim(),
     email: form.support.email.trim(),
     support_url: form.support.support_url.trim(),
   },
@@ -523,6 +535,24 @@ onMounted(() => {
             <div class="grid gap-2">
               <Label>{{ t('admin.resellerSiteConfigs.fields.whatsapp') }}</Label>
               <Input v-model="form.support.whatsapp" />
+            </div>
+            <div class="grid gap-2 sm:col-span-2">
+              <Label>{{ t('admin.resellerSiteConfigs.fields.wechat') }}</Label>
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <Input v-model="form.support.wechat" class="flex-1" :placeholder="t('admin.resellerSiteConfigs.fields.wechatPlaceholder')" />
+                <div class="flex shrink-0 items-center gap-2">
+                  <Button type="button" variant="outline" size="sm" @click="openWechatPicker">
+                    {{ t('admin.resellerSiteConfigs.fields.wechatSelectImage') }}
+                  </Button>
+                  <Button v-if="form.support.wechat" type="button" variant="ghost" size="sm" @click="form.support.wechat = ''">
+                    {{ t('admin.common.delete') }}
+                  </Button>
+                </div>
+              </div>
+              <div v-if="isWeChatImage(form.support.wechat)" class="pt-1">
+                <img :src="getImageUrl(form.support.wechat.trim())" class="h-16 w-16 rounded-lg border border-border bg-muted/20 object-contain" alt="" />
+              </div>
+              <MediaPicker ref="wechatPickerRef" v-model="form.support.wechat" scene="reseller" dialog-only />
             </div>
             <div class="grid gap-2">
               <Label>{{ t('admin.resellerSiteConfigs.fields.email') }}</Label>

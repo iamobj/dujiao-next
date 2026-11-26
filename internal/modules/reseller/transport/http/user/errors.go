@@ -44,6 +44,8 @@ func siteConfigFieldErrorKey(field string) string {
 		return "error.reseller_support_telegram_invalid"
 	case "support_whatsapp":
 		return "error.reseller_support_whatsapp_invalid"
+	case "support_wechat":
+		return "error.reseller_support_wechat_invalid"
 	case "support_email":
 		return "error.reseller_support_email_invalid"
 	case "support_url":

@@ -116,15 +116,33 @@ func TestResellerSiteConfigServiceReturnsFieldErrorForInvalidSupport(t *testing.
 	if fieldErr.Field != "support_whatsapp" {
 		t.Fatalf("expected support_whatsapp field, got %q", fieldErr.Field)
 	}
+
+	_, err = svc.UpdateUserSiteConfig(context.Background(), user.ID, ResellerSiteConfigInput{
+		SiteName: "Field Store",
+		Support:  ResellerSupportInput{WeChat: "http://example.com/qr.png"},
+	})
+	if !errors.As(err, &fieldErr) || fieldErr.Field != "support_wechat" {
+		t.Fatalf("expected support_wechat field error, got %v", err)
+	}
 }
 
-func TestNormalizeResellerSupportAcceptsTelegramMe(t *testing.T) {
-	support, err := resellermodule.NormalizeResellerSupport(ResellerSupportInput{Telegram: "https://telegram.me/alice"})
+func TestNormalizeResellerSupportAcceptsTelegramMeAndWeChat(t *testing.T) {
+	support, err := resellermodule.NormalizeResellerSupport(ResellerSupportInput{
+		Telegram: "https://telegram.me/alice",
+		WeChat:   "  alice_wx  ",
+	})
 	if err != nil {
-		t.Fatalf("expected telegram.me link to be accepted, got %v", err)
+		t.Fatalf("expected telegram.me and wechat to be accepted, got %v", err)
 	}
-	if support["telegram"] != "https://telegram.me/alice" {
+	if support["telegram"] != "https://telegram.me/alice" || support["wechat"] != "alice_wx" {
 		t.Fatalf("unexpected support json: %+v", support)
+	}
+
+	qrSupport, err := resellermodule.NormalizeResellerSupport(ResellerSupportInput{
+		WeChat: "/uploads/reseller/wechat.png",
+	})
+	if err != nil || qrSupport["wechat"] != "/uploads/reseller/wechat.png" {
+		t.Fatalf("expected wechat image path to be accepted, got %+v, err=%v", qrSupport, err)
 	}
 }
 
@@ -158,6 +176,7 @@ func TestResellerSiteConfigServiceApplyPublicConfigOverlay(t *testing.T) {
 		"contact": map[string]interface{}{
 			"telegram": "https://t.me/main",
 			"whatsapp": "https://wa.me/1234567890",
+			"wechat":   "main_wechat",
 		},
 		"seo": map[string]interface{}{
 			"title": map[string]interface{}{"zh-CN": "主站标题", "en-US": "Main Title"},
@@ -193,6 +212,9 @@ func TestResellerSiteConfigServiceApplyPublicConfigOverlay(t *testing.T) {
 	}
 	if _, exists := contact["whatsapp"]; exists {
 		t.Fatalf("empty reseller contact must not fall back to main site, got %+v", contact)
+	}
+	if _, exists := contact["wechat"]; exists {
+		t.Fatalf("empty reseller wechat must not fall back to main site, got %+v", contact)
 	}
 	seo := resellerSiteConfigTestMap(out["seo"])
 	title := resellerSiteConfigTestMap(seo["title"])

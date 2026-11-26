@@ -131,6 +131,8 @@
     "terms": "服务条款",
     "privacy": "隐私政策",
     "email": "邮箱",
+    "wechat": "微信",
+    "wechatQrTitle": "微信扫码添加",
     "supportUrl": "在线客服"
   },
   "notFoundPage": {
@@ -778,6 +780,10 @@
           "favicon": "站点图标地址",
           "telegram": "Telegram",
           "whatsapp": "WhatsApp",
+          "wechat": "微信",
+          "wechatPlaceholder": "微信号或二维码图片地址（https:// 或 /uploads/...）",
+          "wechatHint": "支持填写微信号纯文本，或上传/填写微信二维码图片地址",
+          "wechatUpload": "上传二维码",
           "email": "客服邮箱",
           "supportUrl": "客服链接",
           "announcementEnabled": "启用公告",

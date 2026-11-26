@@ -131,6 +131,8 @@
     "terms": "服務條款",
     "privacy": "隱私政策",
     "email": "信箱",
+    "wechat": "微信",
+    "wechatQrTitle": "微信掃碼新增",
     "supportUrl": "線上客服"
   },
   "notFoundPage": {
@@ -830,6 +832,10 @@
           "favicon": "站點圖示地址",
           "telegram": "Telegram",
           "whatsapp": "WhatsApp",
+          "wechat": "微信",
+          "wechatPlaceholder": "微信號或二維碼圖片地址（https:// 或 /uploads/...）",
+          "wechatHint": "支援填寫微信號純文字，或上傳/填寫微信二維碼圖片地址",
+          "wechatUpload": "上傳二維碼",
           "email": "客服信箱",
           "supportUrl": "客服連結",
           "announcementEnabled": "啟用公告",

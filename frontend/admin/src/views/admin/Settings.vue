@@ -34,6 +34,7 @@ const homeAnnouncementTabRef = ref<InstanceType<typeof SettingsHomeAnnouncementT
 const upstreamSyncTabRef = ref<InstanceType<typeof SettingsUpstreamSyncTab>>()
 const siteIconPickerRef = ref<InstanceType<typeof MediaPicker> | null>(null)
 const siteLogoPickerRef = ref<InstanceType<typeof MediaPicker> | null>(null)
+const contactWechatPickerRef = ref<InstanceType<typeof MediaPicker> | null>(null)
 const supportedLanguages = ['zh-CN', 'zh-TW', 'en-US'] as const
 type SupportedLanguage = (typeof supportedLanguages)[number]
 type SiteScriptPosition = 'head' | 'body_end'
@@ -193,6 +194,7 @@ const form = reactive({
   contact: {
     telegram: '',
     whatsapp: '',
+    wechat: '',
   },
   seo: {
     title: createLocalizedField(),
@@ -399,8 +401,11 @@ const fetchSettings = async () => {
         const rawCurrency = String(data.currency || 'CNY').trim().toUpperCase()
         form.currency = /^[A-Z]{3}$/.test(rawCurrency) ? rawCurrency : 'CNY'
       }
-      if (data.contact) {
-        Object.assign(form.contact, data.contact)
+      if (data.contact && typeof data.contact === 'object') {
+        const contact = data.contact as Record<string, unknown>
+        form.contact.telegram = String(contact.telegram || '')
+        form.contact.whatsapp = String(contact.whatsapp || '')
+        form.contact.wechat = String(contact.wechat || '')
       }
       const seo = data.seo as Record<string, unknown> | undefined
       if (seo) {
@@ -644,6 +649,15 @@ const clearSiteIcon = () => {
 
 const clearSiteLogo = () => {
   form.brand.site_logo = ''
+}
+
+const openContactWechatPicker = () => {
+  contactWechatPickerRef.value?.openPicker()
+}
+
+const isWeChatImage = (raw: string) => {
+  const value = raw.trim()
+  return value.startsWith('https://') || value.startsWith('/uploads/')
 }
 
 const saveOrderSettings = async () => {
@@ -1048,6 +1062,25 @@ onMounted(() => {
           <div class="space-y-2">
             <label class="text-xs font-medium text-muted-foreground">{{ t('admin.settings.contact.whatsapp') }}</label>
             <Input v-model="form.contact.whatsapp" :placeholder="t('admin.settings.contact.whatsappPlaceholder')" />
+          </div>
+          <div class="space-y-2 md:col-span-2">
+            <label class="text-xs font-medium text-muted-foreground">{{ t('admin.settings.contact.wechat') }}</label>
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Input v-model="form.contact.wechat" class="flex-1" :placeholder="t('admin.settings.contact.wechatPlaceholder')" />
+              <div class="flex shrink-0 items-center gap-2">
+                <Button type="button" variant="outline" size="sm" @click="openContactWechatPicker">
+                  {{ t('admin.settings.contact.wechatSelectImage') }}
+                </Button>
+                <Button v-if="form.contact.wechat" type="button" variant="ghost" size="sm" @click="form.contact.wechat = ''">
+                  {{ t('admin.common.delete') }}
+                </Button>
+              </div>
+            </div>
+            <div v-if="isWeChatImage(form.contact.wechat)" class="pt-1">
+              <img :src="getImageUrl(form.contact.wechat.trim())" class="h-16 w-16 rounded-lg border border-border bg-muted/20 object-contain" alt="" />
+            </div>
+            <p class="text-xs text-muted-foreground">{{ t('admin.settings.contact.wechatTip') }}</p>
+            <MediaPicker ref="contactWechatPickerRef" v-model="form.contact.wechat" scene="common" dialog-only />
           </div>
         </div>
       </div>

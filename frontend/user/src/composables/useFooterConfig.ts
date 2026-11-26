@@ -21,6 +21,7 @@ export interface FooterQuickLink {
 export interface FooterContact {
   telegram?: string
   whatsapp?: string
+  wechat?: string
   email?: string
   support_url?: string
 }
@@ -66,7 +67,7 @@ export const useFooterConfig = (options: UseFooterConfigOptions = {}) => {
   const contact = computed(() => config.value?.contact as FooterContact | undefined)
 
   const hasContact = computed(() => Boolean(
-    contact.value?.telegram || contact.value?.whatsapp || contact.value?.email || contact.value?.support_url
+    contact.value?.telegram || contact.value?.whatsapp || contact.value?.wechat || contact.value?.email || contact.value?.support_url
   ))
 
   const quickLinks = computed<FooterQuickLink[]>(() => {

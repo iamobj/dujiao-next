@@ -130,6 +130,7 @@ func normalizeSiteContact(raw interface{}) map[string]interface{} {
 	result := map[string]interface{}{
 		"telegram": "",
 		"whatsapp": "",
+		"wechat":   "",
 	}
 	contactMap, ok := raw.(map[string]interface{})
 	if !ok {
@@ -137,6 +138,7 @@ func normalizeSiteContact(raw interface{}) map[string]interface{} {
 	}
 	result["telegram"] = normalizeSettingText(contactMap["telegram"])
 	result["whatsapp"] = normalizeSettingText(contactMap["whatsapp"])
+	result["wechat"] = normalizeSettingTextWithRuneLimit(contactMap["wechat"], 500)
 	return result
 }
 
@@ -157,6 +159,9 @@ func validateSiteSetting(value jsonmap.JSON) error {
 	}
 	if whatsApp, _ := contact["whatsapp"].(string); whatsApp != "" && !contactlink.IsWhatsApp(whatsApp) {
 		return &SettingFieldError{Field: "contact_whatsapp"}
+	}
+	if wechat, _ := contact["wechat"].(string); wechat != "" && !contactlink.IsWeChat(wechat) {
+		return &SettingFieldError{Field: "contact_wechat"}
 	}
 	return nil
 }

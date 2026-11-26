@@ -725,6 +725,8 @@ func TestUpdateSiteSettingValidatesContactLinks(t *testing.T) {
 	}{
 		{map[string]interface{}{"whatsapp": "https://example.com/logo.png"}, "contact_whatsapp"},
 		{map[string]interface{}{"telegram": "javascript:alert(1)"}, "contact_telegram"},
+		{map[string]interface{}{"wechat": "javascript:alert(1)"}, "contact_wechat"},
+		{map[string]interface{}{"wechat": "http://example.com/qr.png"}, "contact_wechat"},
 	}
 	for _, tc := range cases {
 		_, err := svc.Update(constants.SettingKeySiteConfig, map[string]interface{}{"contact": tc.contact})
@@ -738,9 +740,27 @@ func TestUpdateSiteSettingValidatesContactLinks(t *testing.T) {
 	}
 
 	if _, err := svc.Update(constants.SettingKeySiteConfig, map[string]interface{}{
-		"contact": map[string]interface{}{"telegram": "https://t.me/shop", "whatsapp": "https://wa.me/1234567890"},
+		"contact": map[string]interface{}{
+			"telegram": "https://t.me/shop",
+			"whatsapp": "https://wa.me/1234567890",
+			"wechat":   "  my_wechat_id  ",
+		},
 	}); err != nil {
 		t.Fatalf("valid contact links rejected: %v", err)
+	}
+	if _, err := svc.Update(constants.SettingKeySiteConfig, map[string]interface{}{
+		"contact": map[string]interface{}{
+			"wechat": "/uploads/site/wechat-qr.png",
+		},
+	}); err != nil {
+		t.Fatalf("valid wechat upload path rejected: %v", err)
+	}
+	if _, err := svc.Update(constants.SettingKeySiteConfig, map[string]interface{}{
+		"contact": map[string]interface{}{
+			"wechat": "https://cdn.example.com/wechat-qr.png",
+		},
+	}); err != nil {
+		t.Fatalf("valid wechat https image rejected: %v", err)
 	}
 	if _, err := svc.Update(constants.SettingKeySiteConfig, map[string]interface{}{"contact": map[string]interface{}{}}); err != nil {
 		t.Fatalf("empty contact links rejected: %v", err)

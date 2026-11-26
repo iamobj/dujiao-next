@@ -12,7 +12,7 @@
 
 - 品牌与默认文案去上游化：前台默认站点名为空，移除前台 GitHub 链接和启动控制台品牌输出；站点配置存在时优先使用后台配置（`useFooterConfig.ts`、`Navbar.vue`、`VaultLayout.vue`、`AtelierLayout.vue`、`atelier/Home.vue`、`atelier/auth/Register.vue`）。
 - 图标替换：`frontend/user/public/icon.webp` 作为默认图标，`frontend/user/public/dj.svg` 不再使用，favicon 回落到 `/icon.webp`。
-- 联系方式展示：保留后端 `whatsapp` 配置字段以兼容数据；用户端 classic、Vault 与 Atelier 的页脚与 About 页面按微信样式展示，并直接显示配置值，底部使用站点 logo 或 `icon.webp`。
+- 联系方式展示：主站（`site_config.contact.wechat`）与分销站（`support.wechat`）新增独立 `wechat` 字段，支持纯文本微信号或 `https://` / `/uploads/` 二维码图片，管理端与分销商面板提供输入框及图片选择/上传能力，用户端 classic、Vault 与 Atelier 的页脚与 About 页面按微信样式展示（纯文本直接显示，图片点击弹窗展示二维码）；底部使用站点 logo 或 `icon.webp`。
 - 订单流交付标签：`frontend/user/src/composables/useProduct.ts` 识别 `订单流交付`，隐藏内部标签；带该标签的人工交付仅在前台（classic、Vault 与 Atelier 三套模板）显示为自动交付。购物车本地字段 `hasOrderFlowDeliveryTag` 在加入、恢复、更新时保留，不扩展后端订单 API。
 - 注册流程：classic、Vault 与 Atelier 注册页不显示或强制勾选协议，`useRegister.ts` 固定发送 `agreement_accepted: true`，邮箱验证码和验证码组件逻辑保持不变。
 - 发布工作流：移除 `.github/workflows/release.yml` 中上游新增的 Docker Hub 构建 job，仅保留 `.github/workflows/ghcr-image.yml` 推送 GHCR。

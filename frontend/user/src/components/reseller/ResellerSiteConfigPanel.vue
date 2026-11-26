@@ -109,6 +109,45 @@
             </div>
             <p class="mt-1.5 tabular-nums text-xs text-muted-foreground/80">{{ item.hint }}</p>
           </label>
+          <div class="block md:col-span-2">
+            <span class="mb-2 block text-sm font-medium text-muted-foreground">{{ t('personalCenter.reseller.siteConfig.fields.wechat') }}</span>
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div class="relative flex-1">
+                <WeChatIcon class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
+                <Input
+                  v-model.trim="form.support!.wechat"
+                  type="text"
+                  class="pl-9"
+                  :placeholder="t('personalCenter.reseller.siteConfig.fields.wechatPlaceholder')"
+                />
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <Button type="button" variant="outline" size="sm" :disabled="wechatUploading" @click="triggerWechatUpload">
+                  <Loader2 v-if="wechatUploading" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                  <Upload v-else class="mr-1.5 h-3.5 w-3.5" />
+                  {{ t('personalCenter.reseller.siteConfig.fields.wechatUpload') }}
+                </Button>
+                <Button
+                  v-if="form.support?.wechat"
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  class="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  :disabled="wechatUploading"
+                  @click="form.support!.wechat = ''"
+                >
+                  <Trash2 class="mr-1.5 h-3.5 w-3.5" />
+                  {{ t('personalCenter.reseller.siteConfig.actions.remove') }}
+                </Button>
+              </div>
+            </div>
+            <div v-if="isWeChatImage(form.support?.wechat)" class="mt-2">
+              <img :src="getImageUrl(form.support?.wechat)" class="h-16 w-16 rounded-lg border bg-muted/20 object-contain" alt="" />
+            </div>
+            <p v-if="wechatUploadError" class="mt-1.5 text-xs text-destructive">{{ wechatUploadError }}</p>
+            <p v-else class="mt-1.5 text-xs text-muted-foreground/80">{{ t('personalCenter.reseller.siteConfig.fields.wechatHint') }}</p>
+            <input ref="wechatFileInput" type="file" accept="image/*" class="hidden" @change="onWechatFileChange" />
+          </div>
         </div>
       </section>
         </div>
@@ -362,6 +401,7 @@ import {
     Info,
     LifeBuoy,
     Link2,
+    Loader2,
     Lock,
     Mail,
     Megaphone,
@@ -372,6 +412,7 @@ import {
     Send,
     Store,
     Trash2,
+    Upload,
 } from 'lucide-vue-next'
 import {
     resellerAPI,
@@ -388,6 +429,9 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import ResellerImageField from './ResellerImageField.vue'
 import ResellerLocaleTabs from './ResellerLocaleTabs.vue'
+import WeChatIcon from '../WeChatIcon.vue'
+import { isWeChatImage } from '../../utils/contact'
+import { getImageUrl } from '../../utils/image'
 // TipTap 体积较大，异步加载，进入公告编辑时才拉取对应 chunk
 const ResellerRichText = defineAsyncComponent(() => import('./ResellerRichText.vue'))
 import { useAppStore } from '../../stores/app'
@@ -415,6 +459,31 @@ const activeLocale = ref<ResellerLocale>('zh-CN')
 const activeSection = ref('brand')
 const baseline = ref('')
 const builtinNavKeys = ['blog', 'notice', 'about']
+const wechatFileInput = ref<HTMLInputElement | null>(null)
+const wechatUploading = ref(false)
+const wechatUploadError = ref('')
+
+const triggerWechatUpload = () => wechatFileInput.value?.click()
+
+const onWechatFileChange = async (e: Event) => {
+    const input = e.target as HTMLInputElement
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    wechatUploading.value = true
+    wechatUploadError.value = ''
+    try {
+        const res = await resellerAPI.uploadImage(file)
+        const url = res.data?.data?.url
+        if (url) {
+            form.support!.wechat = url
+        }
+    } catch (err: any) {
+        wechatUploadError.value = err?.message || t('personalCenter.reseller.siteConfig.uploadFailed')
+    } finally {
+        wechatUploading.value = false
+    }
+}
 
 const localeLabels: Record<string, string> = { 'zh-CN': '简体', 'zh-TW': '繁體', 'en-US': 'EN' }
 
@@ -502,6 +571,7 @@ const createBlankForm = (): ResellerSiteConfigPayload => ({
     support: {
         telegram: '',
         whatsapp: '',
+        wechat: '',
         email: '',
         support_url: '',
     },
@@ -556,6 +626,7 @@ const assignForm = (config?: ResellerSiteConfigData) => {
         next.support = {
             telegram: config.support?.telegram || '',
             whatsapp: config.support?.whatsapp || '',
+            wechat: config.support?.wechat || '',
             email: config.support?.email || '',
             support_url: config.support?.support_url || '',
         }

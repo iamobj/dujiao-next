@@ -131,6 +131,8 @@
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
     "email": "Email",
+    "wechat": "WeChat",
+    "wechatQrTitle": "Scan WeChat QR Code",
     "supportUrl": "Support"
   },
   "notFoundPage": {
@@ -830,6 +832,10 @@
           "favicon": "Favicon URL",
           "telegram": "Telegram",
           "whatsapp": "WhatsApp",
+          "wechat": "WeChat",
+          "wechatPlaceholder": "WeChat ID or QR image URL (https:// or /uploads/...)",
+          "wechatHint": "Enter a WeChat ID or upload/paste a WeChat QR code image URL",
+          "wechatUpload": "Upload QR",
           "email": "Support Email",
           "supportUrl": "Support URL",
           "announcementEnabled": "Enable Announcement",

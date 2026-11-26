@@ -274,6 +274,7 @@ export interface ResellerSiteConfigPayload {
     support?: {
         telegram?: string
         whatsapp?: string
+        wechat?: string
         email?: string
         support_url?: string
     }

@@ -34,6 +34,7 @@ type ResellerAnnouncementInput struct {
 type ResellerSupportInput struct {
 	Telegram   string `json:"telegram"`
 	WhatsApp   string `json:"whatsapp"`
+	WeChat     string `json:"wechat"`
 	Email      string `json:"email"`
 	SupportURL string `json:"support_url"`
 }
@@ -160,6 +161,10 @@ func NormalizeResellerSupport(input ResellerSupportInput) (jsonmap.JSON, error) 
 	if whatsApp != "" && !contactlink.IsWhatsApp(whatsApp) {
 		return nil, newResellerFieldError("support_whatsapp")
 	}
+	wechat := trimLimit(input.WeChat, 500)
+	if wechat != "" && !contactlink.IsWeChat(wechat) {
+		return nil, newResellerFieldError("support_wechat")
+	}
 	email := trimLimit(input.Email, 320)
 	email = strings.TrimPrefix(email, "mailto:")
 	if email != "" {
@@ -171,7 +176,7 @@ func NormalizeResellerSupport(input ResellerSupportInput) (jsonmap.JSON, error) 
 	if err != nil {
 		return nil, newResellerFieldError("support_url")
 	}
-	return jsonmap.JSON{"telegram": telegram, "whatsapp": whatsApp, "email": email, "support_url": supportURL}, nil
+	return jsonmap.JSON{"telegram": telegram, "whatsapp": whatsApp, "wechat": wechat, "email": email, "support_url": supportURL}, nil
 }
 
 func normalizeResellerAnnouncement(input ResellerAnnouncementInput) jsonmap.JSON {
@@ -492,7 +497,7 @@ func applyResellerSiteConfigToPublicConfig(out map[string]interface{}, cfg *rese
 	// A saved reseller config owns contact entirely: empty fields stay hidden
 	// instead of falling back to the main site's support channels.
 	contact := map[string]interface{}{}
-	for _, key := range []string{"telegram", "whatsapp", "email", "support_url"} {
+	for _, key := range []string{"telegram", "whatsapp", "wechat", "email", "support_url"} {
 		if value, ok := cfg.SupportJSON[key].(string); ok && strings.TrimSpace(value) != "" {
 			contact[key] = value
 		}
