@@ -10,11 +10,12 @@
 
 ## 二开清单
 
-- 品牌与默认文案去上游化：前台默认站点名为空，移除前台 GitHub 链接和启动控制台品牌输出；站点配置存在时优先使用后台配置。
+- 品牌与默认文案去上游化：前台默认站点名为空，移除前台 GitHub 链接和启动控制台品牌输出；站点配置存在时优先使用后台配置（`useFooterConfig.ts`、`Navbar.vue`、`VaultLayout.vue`、`AtelierLayout.vue`、`atelier/Home.vue`、`atelier/auth/Register.vue`）。
 - 图标替换：`frontend/user/public/icon.webp` 作为默认图标，`frontend/user/public/dj.svg` 不再使用，favicon 回落到 `/icon.webp`。
-- 联系方式展示：保留后端 `whatsapp` 配置字段以兼容数据；用户端 Footer、About 和 Vault 页面按微信样式展示，并直接显示配置值，底部使用站点 logo 或 `icon.webp`。
-- 订单流交付标签：`frontend/user/src/composables/useProduct.ts` 识别 `订单流交付`，隐藏内部标签；带该标签的人工交付仅在前台显示为自动交付。购物车本地字段 `hasOrderFlowDeliveryTag` 在加入、恢复、更新时保留，不扩展后端订单 API。
-- 注册流程：classic 与 Vault 注册页不显示或强制勾选协议，`useRegister.ts` 固定发送 `agreement_accepted: true`，邮箱验证码和验证码组件逻辑保持不变。
+- 联系方式展示：保留后端 `whatsapp` 配置字段以兼容数据；用户端 classic、Vault 与 Atelier 的页脚与 About 页面按微信样式展示，并直接显示配置值，底部使用站点 logo 或 `icon.webp`。
+- 订单流交付标签：`frontend/user/src/composables/useProduct.ts` 识别 `订单流交付`，隐藏内部标签；带该标签的人工交付仅在前台（classic、Vault 与 Atelier 三套模板）显示为自动交付。购物车本地字段 `hasOrderFlowDeliveryTag` 在加入、恢复、更新时保留，不扩展后端订单 API。
+- 注册流程：classic、Vault 与 Atelier 注册页不显示或强制勾选协议，`useRegister.ts` 固定发送 `agreement_accepted: true`，邮箱验证码和验证码组件逻辑保持不变。
+- 发布工作流：移除 `.github/workflows/release.yml` 中上游新增的 Docker Hub 构建 job，仅保留 `.github/workflows/ghcr-image.yml` 推送 GHCR。
 
 ## 开发与提交规范
 
@@ -51,7 +52,8 @@
    - 模块之间只能通过对方的 `contract/` 交互，禁止 import 其他模块内部包。
    - `internal/shared` 不依赖任何模块 / GORM / Gin；`internal/platform` 不依赖业务模块。
    - 测试失败时修代码，**不要改 architecture 测试去放行**。
-2. **SQLite 自锁死锁（极其重要）**：SQLite 运行在 `MaxOpenConns=1`。事务闭包（`WithinTransaction` / `WithTx(tx)`）内：
+2. **SQLite 自锁死锁（极其重要）**：SQLite 的写连接运行在 `MaxOpenConns=1`；非事务的读走独立的只读连接池（`gormdb.useSQLiteReadPool`）。
+   因此事务内经全局 DB 的**写**会永久卡死，**读**不会卡死但读不到本事务未提交的数据——两者都是 bug。事务闭包（`WithinTransaction` / `WithTx(tx)`）内：
    - 所有查询必须走事务句柄或绑定到它的 store，禁止触碰全局 DB 连接——包括间接调用会自己查库的 service（如读取设置）。
    - 需要的配置、设置 **在开启事务前读好**，以变量传入闭包。
    - 禁止在事务内发外部 HTTP 请求（支付网关等），提交后再调用。

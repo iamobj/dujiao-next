@@ -37,7 +37,7 @@
 
         <!-- Links -->
         <div>
-          <h4 class="text-foreground font-bold mb-6 tracking-wide">{{ t('footer.quickLinks') }}</h4>
+          <h4 class="text-foreground font-bold mb-6">{{ t('footer.quickLinks') }}</h4>
           <ul class="space-y-3 text-sm">
             <li v-for="item in quickLinks" :key="item.path">
               <router-link :to="item.path" class="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2 group">
@@ -50,11 +50,11 @@
 
         <!-- Contact -->
         <div>
-          <h4 class="text-foreground font-bold mb-6 tracking-wide">{{ t('footer.contact') }}</h4>
+          <h4 class="text-foreground font-bold mb-6">{{ t('footer.contact') }}</h4>
           <div class="space-y-4">
             <a v-if="config?.contact?.telegram" :href="config.contact.telegram" target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center space-x-3 text-sm hover:text-gray-900 dark:hover:text-white transition-colors p-3 rounded-lg bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 border border-gray-100 dark:border-white/5 hover:border-gray-200 dark:hover:border-white/10">
+              class="flex items-center gap-3 rounded-2xl bg-secondary/60 p-3 text-sm transition-colors hover:bg-secondary hover:text-foreground">
               <svg class="w-5 h-5 text-blue-400" fill="currentColor" viewBox="0 0 24 24">
                 <path
                   d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z" />
@@ -62,21 +62,21 @@
               <span>Telegram</span>
             </a>
             <div v-if="config?.contact?.whatsapp"
-              class="flex items-center space-x-3 text-sm hover:text-gray-900 dark:hover:text-white transition-colors p-3 rounded-lg bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 border border-gray-100 dark:border-white/5 hover:border-gray-200 dark:hover:border-white/10">
-              <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              class="flex items-center gap-3 rounded-2xl bg-secondary/60 p-3 text-sm text-muted-foreground">
+              <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M32.8 18.003 32.5 18C25.732 18 20 22.798 20 29c0 1.007.151 1.976.433 2.894A18 18 0 0 1 18.5 32c-1.809 0-3.54-.274-5.137-.775-.394-.123-1.828.696-3.039 1.389-.927.53-1.724.986-1.824.886-.094-.094.169-.718.476-1.448.446-1.06.986-2.346.664-2.552C6.21 27.305 4 23.866 4 20c0-6.627 6.492-12 14.5-12 7.186 0 13.151 4.326 14.3 10.003M16 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0m7 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4" fill="#6bb657"/>
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M44 29c0 3.362-1.908 6.336-4.833 8.149-.13.08.169.858.446 1.583.237.618.459 1.196.387 1.268-.075.075-.802-.327-1.571-.752-.829-.458-1.706-.942-1.871-.888-1.262.413-2.63.64-4.058.64C26.149 39 21 34.523 21 29s5.149-10 11.5-10S44 23.477 44 29m-6-3.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M28.5 27a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" fill="#6bb657"/>
               </svg>
               <span>{{ config.contact.whatsapp }}</span>
             </div>
             <a v-if="config?.contact?.email" :href="`mailto:${config.contact.email}`"
-              class="flex items-center space-x-3 text-sm hover:text-gray-900 dark:hover:text-white transition-colors p-3 rounded-lg bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 border border-gray-100 dark:border-white/5 hover:border-gray-200 dark:hover:border-white/10">
+              class="flex items-center gap-3 rounded-2xl bg-secondary/60 p-3 text-sm transition-colors hover:bg-secondary hover:text-foreground">
               <Mail class="w-5 h-5 text-amber-400" />
               <span>{{ t('footer.email') }}</span>
             </a>
             <a v-if="config?.contact?.support_url" :href="config.contact.support_url"
               :target="config.contact.support_url.startsWith('https://') ? '_blank' : undefined" rel="noopener noreferrer"
-              class="flex items-center space-x-3 text-sm hover:text-gray-900 dark:hover:text-white transition-colors p-3 rounded-lg bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 border border-gray-100 dark:border-white/5 hover:border-gray-200 dark:hover:border-white/10">
+              class="flex items-center gap-3 rounded-2xl bg-secondary/60 p-3 text-sm transition-colors hover:bg-secondary hover:text-foreground">
               <Headphones class="w-5 h-5 text-violet-400" />
               <span>{{ t('footer.supportUrl') }}</span>
             </a>
@@ -112,67 +112,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Home, LayoutGrid, Newspaper, Info, Mail, Headphones } from 'lucide-vue-next'
-import { useAppStore } from '../stores/app'
-import { getImageUrl } from '../utils/image'
-import { getLocalizedText } from '../utils/resellerSiteConfig'
+import { Mail, Headphones } from 'lucide-vue-next'
+import { useFooterConfig } from '../composables/useFooterConfig'
 
 const { t } = useI18n()
-const appStore = useAppStore()
-
-const config = computed(() => appStore.config)
-
-const brandSiteName = computed(() => {
-  const siteName = config.value?.brand?.site_name
-  return typeof siteName === 'string' && siteName.trim() ? siteName.trim() : ''
-})
-
-const brandDescription = computed(() => {
-  const desc = config.value?.brand?.site_description
-  if (desc && typeof desc === 'object') {
-    const val = desc[appStore.locale] || desc['zh-CN'] || ''
-    return typeof val === 'string' ? val.trim() : ''
-  }
-  return ''
-})
-
-const brandLogo = computed(() => {
-  const raw = String(config.value?.brand?.site_logo || '').trim()
-  return raw ? getImageUrl(raw) : ''
-})
-
-const isListMode = computed(() => config.value?.template_mode === 'list')
-const navConfig = computed(() => config.value?.nav_config as { builtin?: Record<string, boolean> } | undefined)
-
-const quickLinks = computed(() => {
-  const items = [
-    { path: '/', label: 'nav.home', icon: Home },
-  ]
-  if (!isListMode.value) {
-    items.push({ path: '/products', label: 'nav.products', icon: LayoutGrid })
-  }
-  const builtin = navConfig.value?.builtin
-  if (!builtin || builtin.blog !== false) {
-    items.push({ path: '/blog', label: 'nav.blog', icon: Newspaper })
-  }
-  if (!builtin || builtin.about !== false) {
-    items.push({ path: '/about', label: 'nav.about', icon: Info })
-  }
-  return items
-})
-
-const footerLinks = computed(() => {
-  const links = config.value?.footer_links
-  if (!Array.isArray(links)) return []
-  return links
-    .map((item: any) => ({
-      name: typeof item?.name === 'string' ? item.name.trim() : getLocalizedText(item?.name, appStore.locale),
-      url: String(item?.url || '').trim(),
-    }))
-    .filter((item) => item.name)
-})
-
-const currentYear = new Date().getFullYear()
+const {
+  config,
+  currentYear,
+  brandSiteName,
+  brandLogo,
+  brandDescription,
+  quickLinks,
+  footerLinks,
+} = useFooterConfig()
 </script>
